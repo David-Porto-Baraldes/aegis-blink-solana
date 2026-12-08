@@ -10,6 +10,7 @@
 > `100%` of this standalone repository (`aegis-blink-solana`) was designed and built **from scratch starting December 8, 2026** (within the Dec 1 – Dec 15, 2026 build window) under the **Apache-2.0** license specifically for the **Consumer Apps** lens: *"could someone new to crypto use it without help?"* Market & on-chain pool data are **[Powered by CoinGecko API](https://www.coingecko.com/en/api)**.
 >
 > - **🌐 Live Consumer Web App (`pro_analyst` active):** https://aegis-blink-solana-952479300704.europe-west1.run.app
+> - **🎬 1-Minute Live Mainnet Demo Video:** https://youtu.be/r0DK-80VePo
 > - **⚡ Live Solana Actions Manifest (`sRFC 31`):** https://aegis-blink-solana-952479300704.europe-west1.run.app/actions.json
 > - **🔗 Example Shareable Solana Blink:** https://aegis-blink-solana-952479300704.europe-west1.run.app/check/BONK
 
