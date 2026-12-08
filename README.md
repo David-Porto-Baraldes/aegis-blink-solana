@@ -8,6 +8,23 @@
 
 > **Superteam Earn × CoinGecko `Long Tail` Hackathon (`Consumer Apps` Track):**
 > `100%` of this standalone repository (`aegis-blink-solana`) was designed and built **from scratch starting December 8, 2026** (within the Dec 1 – Dec 15, 2026 build window) under the **Apache-2.0** license specifically for the **Consumer Apps** lens: *"could someone new to crypto use it without help?"* Market & on-chain pool data are **[Powered by CoinGecko API](https://www.coingecko.com/en/api)**.
+>
+> - **🌐 Live Consumer Web App (`pro_analyst` active):** https://aegis-blink-solana-952479300704.europe-west1.run.app
+> - **⚡ Live Solana Actions Manifest (`sRFC 31`):** https://aegis-blink-solana-952479300704.europe-west1.run.app/actions.json
+> - **🔗 Example Shareable Solana Blink:** https://aegis-blink-solana-952479300704.europe-west1.run.app/check/BONK
+
+---
+
+## 📸 Live Production Screenshots (Solana Mainnet + CoinGecko Analyst Pro)
+
+### 1. 1-Click Beginner Safety Passport (`100/100 GREEN`, 5 Plain-English Questions & Shareable Solana Blink Card)
+![Aegis Blink 1-Click Safety Passport](./docs/aegis-single-passport.png)
+
+### 2. Side-by-Side 2-Token Comparator ("Compare Before You Swap")
+![Aegis Blink 2-Token Comparator](./docs/aegis-compare-tokens.png)
+
+### 3. On-Chain Solana Slot, Binary SPL Mint Flags, SHA-256 Digest & Shareable Blink URL
+![Aegis Blink On-Chain Proof & Shareable Blink](./docs/aegis-blink-proof.png)
 
 ---
 
