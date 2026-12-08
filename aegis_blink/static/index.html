@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aegis Blink — 1-Click Solana Token Safety Check for Everyone</title>
+  <meta name="description" content="Plain-English 1-click Solana token safety check & shareable Solana Blinks. Powered by CoinGecko API & Solana Mainnet." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #162036;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --sol: #9945ff;
+      --cg: #8dc63f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #131c36 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--cg); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-shield {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #14f195, var(--sol));
+      display: grid;
+      place-items: center;
+      color: #070b14;
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(141, 198, 63, 0.12);
+      border: 1px solid rgba(141, 198, 63, 0.38);
+      color: #bef264;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .wallet-btn {
+      background: linear-gradient(135deg, #9945ff, #6d28d9);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .wallet-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .hero {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 28px;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #14f195;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .mode-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #14f195;
+    }
+
+    .search-box {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      max-width: 740px;
+      margin: 0 auto 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 210px;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      padding: 13px 16px;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: #14f195; }
+    .check-btn {
+      background: linear-gradient(135deg, #14f195, #10b981);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 24px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .check-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .chips-wrap {
+      max-width: 780px;
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+    .chips-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .chip:hover { border-color: #14f195; background: var(--card-2); }
+    .chip .chg { color: #14f195; font-size: 0.75rem; margin-left: 4px; }
+
+    .error-banner {
+      display: none;
+      max-width: 740px;
+      margin: 0 auto 20px;
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: #fecaca;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Main Passport Grid */
+    .passport-grid {
+      display: none;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .passport-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .verdict-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .token-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .token-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--card-2);
+      border: 2px solid #334155;
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+    .traffic-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .light-GREEN { background: var(--green-bg); color: #34d399; border: 1px solid var(--green); }
+    .light-AMBER { background: var(--amber-bg); color: #fbbf24; border: 1px solid var(--amber); }
+    .light-RED { background: var(--red-bg); color: #f87171; border: 1px solid var(--red); }
+
+    .score-ring {
+      text-align: right;
+    }
+    .score-num {
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .score-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .plain-summary {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 15px 17px;
+      margin-bottom: 16px;
+      font-size: 0.97rem;
+    }
+    .swap-guidance {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 600px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: #0a101f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+
+    .checklist-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .check-item {
+      display: flex;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: #0a101f;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+    .check-dot {
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+    .check-q { font-weight: 800; font-size: 0.94rem; margin-bottom: 2px; }
+    .check-a { font-size: 0.87rem; color: #cbd5e1; }
+
+    /* Right Column: Solana Blink Card & On-Chain Stamp */
+    .blink-preview-card {
+      background: #0a101f;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .blink-svg-img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .action-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-secondary:hover { border-color: #14f195; }
+    .btn-stamp {
+      background: linear-gradient(135deg, #9945ff, #14f195);
+      color: #070b14;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tx-receipt {
+      display: none;
+      margin-top: 12px;
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .compare-verdict-banner {
+      background: var(--card-2);
+      border: 1px solid #14f195;
+      border-radius: 14px;
+      padding: 15px 20px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+    }
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 720px) {
+      .compare-cols { grid-template-columns: 1fr; }
+    }
+
+    details.tech-proof {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    details.tech-proof summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    details.tech-proof pre {
+      margin-top: 8px;
+      background: #050811;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 44px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-shield">🛡️</div>
+      <span>Aegis Blink</span>
+    </div>
+    <div class="top-actions">
+      <a class="cg-pill" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">
+        🦎 Data Powered by CoinGecko API
+      </a>
+      <button id="walletBtn" class="wallet-btn" onclick="connectSolanaWallet()">
+        Connect Phantom / Solflare
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-eyebrow">Solana Token Safety for Everyday People + Shareable Blinks</span>
+      <h1>Check any Solana token in plain English before you buy.</h1>
+      <p>
+        Paste a token name, ticker (like <strong>BONK</strong> or <strong>JUP</strong>), or Solana address.
+        We check live Solana contract locks and CoinGecko DEX pools in one click — zero crypto jargon.
+      </p>
+    </section>
+
+    <div class="mode-tabs">
+      <button id="tabSingle" class="tab-btn active" onclick="switchMode('single')">🔍 1-Click Safety Check</button>
+      <button id="tabCompare" class="tab-btn" onclick="switchMode('compare')">⚖️ Compare 2 Tokens</button>
+    </div>
+
+    <!-- Single Token Search -->
+    <form id="singleForm" class="search-box" onsubmit="handleSingleSubmit(event)">
+      <input
+        id="tokenInput"
+        class="search-input"
+        type="text"
+        placeholder="Type a token name, ticker ($BONK, JUP, USDC) or Solana mint address..."
+        autocomplete="off"
+      />
+      <button id="checkBtn" class="check-btn" type="submit">Check Safety →</button>
+    </form>
+
+    <!-- Compare 2 Tokens Search -->
+    <form id="compareForm" class="search-box" style="display:none;" onsubmit="handleCompareSubmit(event)">
+      <input id="compA" class="search-input" type="text" placeholder="Token A (e.g. JUP)" required />
+      <input id="compB" class="search-input" type="text" placeholder="Token B (e.g. WIF)" required />
+      <button id="compareBtn" class="check-btn" type="submit">Compare Both →</button>
+    </form>
+
+    <div class="chips-wrap">
+      <div class="chips-label">Try a popular or live-trending Solana token right now:</div>
+      <div id="presetChips" class="chips"></div>
+    </div>
+
+    <div id="errorBanner" class="error-banner"></div>
+
+    <!-- Single Result View -->
+    <section id="passportGrid" class="passport-grid">
+      <div class="panel">
+        <div class="verdict-header">
+          <div class="token-identity">
+            <div id="tokAvatarWrap"></div>
+            <div>
+              <span id="trafficPill" class="traffic-pill light-GREEN">LOW RISK</span>
+              <h2 id="tokTitle" style="font-size:1.45rem;font-weight:900;">Token</h2>
+              <div id="tokMintShort" style="font-size:0.78rem;color:var(--muted);font-family:monospace;"></div>
+            </div>
+          </div>
+          <div class="score-ring">
+            <div id="scoreNum" class="score-num">95</div>
+            <div class="score-sub">AEGIS SAFETY / 100</div>
+          </div>
+        </div>
+
+        <div class="plain-summary">
+          <div id="plainSummaryText"></div>
+          <div id="swapGuidanceText" class="swap-guidance"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Spot Price</div>
+            <div id="stPrice" class="stat-val">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Pool Exit Cash</div>
+            <div id="stLiq" class="stat-val">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">24h Volume</div>
+            <div id="stVol" class="stat-val">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Top-10 Wallets</div>
+            <div id="stTop10" class="stat-val">N/A</div>
+          </div>
+        </div>
+
+        <div class="checklist-title">5 Plain-English Safety Questions</div>
+        <div id="fiveChecksList"></div>
+
+        <details class="tech-proof">
+          <summary>🔬 View On-Chain Solana Slot, Mint Binary Flags & SHA-256 Proof</summary>
+          <pre id="rawProofJson"></pre>
+        </details>
+      </div>
+
+      <!-- Shareable Solana Blink & On-Chain Memo Stamp -->
+      <aside class="panel">
+        <h3 style="font-size:1.05rem;font-weight:900;margin-bottom:6px;">⚡ Shareable Solana Blink</h3>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">
+          Share this safety card on X/Twitter or Dialect so friends see the live traffic light before buying,
+          or stamp the SHA-256 proof onto Solana Mainnet via <code>SPL Memo</code> (zero token transfer).
+        </p>
+
+        <div class="blink-preview-card">
+          <img id="blinkSvgImg" class="blink-svg-img" alt="Aegis Solana Blink Safety Card" src="" />
+          <div class="action-btn-group">
+            <button class="btn-stamp" onclick="stampProofOnSolana()">
+              🔏 Stamp Safety Proof On-Chain (SPL Memo)
+            </button>
+            <button class="btn-secondary" onclick="copyBlinkLink()">
+              🔗 Copy Shareable Solana Blink URL
+            </button>
+            <button class="btn-secondary" onclick="shareOnTwitter()">
+              𝕏 Share Warning / Safety Card on X
+            </button>
+          </div>
+          <div id="txReceiptBox" class="tx-receipt"></div>
+        </div>
+
+        <div style="font-size:0.75rem;color:var(--muted);line-height:1.45;">
+          <strong>Attribution &amp; Disclosure:</strong> Market &amp; DEX liquidity data are
+          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko API</a>.
+          The Aegis 0–100 Safety Score, 3-light verdict, and beginner swap-size guidance are independent
+          deterministic calculations by Aegis Blink (not CoinGecko fields and not financial advice).
+        </div>
+      </aside>
+    </section>
+
+    <!-- Compare Result View -->
+    <section id="compareGrid" class="compare-grid">
+      <div id="compareVerdictBanner" class="compare-verdict-banner"></div>
+      <div id="compareCols" class="compare-cols"></div>
+    </section>
+
+    <footer>
+      <div>
+        🛡️ <strong>Aegis Blink v1.0</strong> · Open-Source Apache-2.0 · Solana Actions (`sRFC 31`) Enabled (<a href="/actions.json" target="_blank">/actions.json</a>)
+      </div>
+      <div>
+        Market &amp; Onchain Pool Data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"><strong>Powered by CoinGecko API</strong></a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    let connectedPubkey = null;
+    let currentPassport = null;
+    let currentMode = 'single';
+
+    function getSolanaProvider() {
+      if (window.phantom?.solana?.isPhantom) return window.phantom.solana;
+      if (window.solana) return window.solana;
+      if (window.solflare) return window.solflare;
+      return null;
+    }
+
+    async function connectSolanaWallet() {
+      const provider = getSolanaProvider();
+      if (!provider) {
+        alert("No Solana wallet extension detected. Install Phantom or Solflare to stamp proofs on-chain (you can still check any token without a wallet!).");
+        return null;
+      }
+      try {
+        const resp = await provider.connect();
+        connectedPubkey = (resp?.publicKey || provider.publicKey).toString();
+        const btn = document.getElementById('walletBtn');
+        btn.textContent = `🟢 ${connectedPubkey.slice(0, 4)}...${connectedPubkey.slice(-4)}`;
+        return connectedPubkey;
+      } catch (err) {
+        showError("Wallet connection cancelled.");
+        return null;
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('tabCompare').classList.toggle('active', mode === 'compare');
+      document.getElementById('singleForm').style.display = mode === 'single' ? 'flex' : 'none';
+      document.getElementById('compareForm').style.display = mode === 'compare' ? 'flex' : 'none';
+      document.getElementById('passportGrid').style.display = (mode === 'single' && currentPassport) ? 'grid' : 'none';
+      document.getElementById('compareGrid').style.display = 'none';
+      hideError();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorBanner');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    function hideError() {
+      document.getElementById('errorBanner').style.display = 'none';
+    }
+
+    async function loadPresets() {
+      try {
+        const res = await fetch('/api/v1/presets');
+        const data = await res.json();
+        const wrap = document.getElementById('presetChips');
+        wrap.innerHTML = '';
+        (data.presets || []).forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.textContent = `$${p.symbol} · ${p.category}`;
+          btn.onclick = () => runQuickCheck(p.symbol);
+          wrap.appendChild(btn);
+        });
+        (data.trending_solana || []).slice(0, 3).forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.innerHTML = `🔥 $${escapeHtml(t.symbol)} <span class="chg">${escapeHtml(t.price_change_24h_pct)}</span>`;
+          btn.onclick = () => runQuickCheck(t.mint);
+          wrap.appendChild(btn);
+        });
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function runQuickCheck(q) {
+      if (currentMode !== 'single') switchMode('single');
+      document.getElementById('tokenInput').value = q;
+      checkToken(q);
+    }
+
+    function handleSingleSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('tokenInput').value.trim();
+      if (q) checkToken(q);
+    }
+
+    async function checkToken(query) {
+      hideError();
+      const btn = document.getElementById('checkBtn');
+      btn.disabled = true;
+      btn.textContent = 'Scanning Solana & CoinGecko...';
+      document.getElementById('txReceiptBox').style.display = 'none';
+
+      try {
+        const res = await fetch(`/api/v1/check?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Could not evaluate token.');
+        currentPassport = data;
+        renderPassport(data);
+      } catch (err) {
+        showError(err.message || 'Failed to check token.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Safety →';
+      }
+    }
+
+    function renderPassport(p) {
+      document.getElementById('passportGrid').style.display = 'grid';
+
+      const pill = document.getElementById('trafficPill');
+      pill.className = `traffic-pill light-${p.traffic_light}`;
+      pill.textContent = p.badge_label;
+
+      document.getElementById('tokTitle').textContent = `${p.name} ($${p.symbol})`;
+      document.getElementById('tokMintShort').textContent = `Solana Mint: ${p.mint.slice(0, 8)}...${p.mint.slice(-6)} · Slot #${(p.solana_onchain_state?.slot || 0).toLocaleString()}`;
+
+      const avWrap = document.getElementById('tokAvatarWrap');
+      if (p.image_url) {
+        avWrap.innerHTML = `<img class="token-avatar" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.symbol)}" />`;
+      } else {
+        avWrap.innerHTML = `<div class="token-avatar">${escapeHtml(p.symbol.slice(0, 3))}</div>`;
+      }
+
+      const scoreEl = document.getElementById('scoreNum');
+      scoreEl.textContent = p.safety_score;
+      scoreEl.style.color = p.traffic_light === 'GREEN' ? '#34d399' : (p.traffic_light === 'AMBER' ? '#fbbf24' : '#f87171');
+
+      document.getElementById('plainSummaryText').textContent = p.beginner_summary;
+      document.getElementById('swapGuidanceText').textContent = `💡 ${p.beginner_max_swap_guidance}`;
+
+      const m = p.market_snapshot || {};
+      document.getElementById('stPrice').textContent = m.price_usd || '$0.00';
+      document.getElementById('stLiq').textContent = m.liquidity_usd || '$0.00';
+      document.getElementById('stVol').textContent = m.volume_24h_usd || '$0.00';
+      document.getElementById('stTop10').textContent = m.top10_holders_pct || 'N/A';
+
+      const icons = { SAFE: '🟢', CAUTION: '🟡', DANGER: '🔴', INFO: '🔵' };
+      const listEl = document.getElementById('fiveChecksList');
+      listEl.innerHTML = (p.five_pillar_checks || []).map(c => `
+        <div class="check-item">
+          <div class="check-dot">${icons[c.status] || '⚪'}</div>
+          <div>
+            <div class="check-q">${escapeHtml(c.title)}</div>
+            <div class="check-a">${escapeHtml(c.plain_english)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('blinkSvgImg').src = `/api/actions/card/${encodeURIComponent(p.mint)}.svg?t=${Date.now()}`;
+      document.getElementById('rawProofJson').textContent = JSON.stringify({
+        solana_onchain_state: p.solana_onchain_state,
+        proof: p.proof
+      }, null, 2);
+    }
+
+    async function handleCompareSubmit(e) {
+      e.preventDefault();
+      hideError();
+      const a = document.getElementById('compA').value.trim();
+      const b = document.getElementById('compB').value.trim();
+      if (!a || !b) return;
+      const btn = document.getElementById('compareBtn');
+      btn.disabled = true;
+      btn.textContent = 'Comparing...';
+
+      try {
+        const res = await fetch(`/api/v1/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Comparison failed.');
+        document.getElementById('compareGrid').style.display = 'block';
+        document.getElementById('compareVerdictBanner').textContent = `⚖️ ${data.plain_english_comparison}`;
+        document.getElementById('compareCols').innerHTML = [data.token_a, data.token_b].map(t => `
+          <div class="panel">
+            <span class="traffic-pill light-${t.traffic_light}">${escapeHtml(t.badge_label)}</span>
+            <h3 style="font-size:1.3rem;font-weight:900;margin:6px 0;">${escapeHtml(t.name)} ($${escapeHtml(t.symbol)}) — ${t.safety_score}/100</h3>
+            <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:12px;">${escapeHtml(t.beginner_summary)}</p>
+            <div style="font-size:0.84rem;background:#0a101f;padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+              <div><strong>Price:</strong> ${escapeHtml(t.market_snapshot.price_usd)}</div>
+              <div><strong>Pool Cash:</strong> ${escapeHtml(t.market_snapshot.liquidity_usd)}</div>
+              <div><strong>24h Vol:</strong> ${escapeHtml(t.market_snapshot.volume_24h_usd)}</div>
+              <div><strong>Freeze Lock:</strong> ${t.solana_onchain_state.freeze_authority_active ? '⚠️ Active' : '✅ Disabled'}</div>
+              <div><strong>Infinite Mint:</strong> ${t.solana_onchain_state.mint_authority_active ? '⚠️ Active' : '✅ Renounced'}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        showError(err.message || 'Comparison failed.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Compare Both →';
+      }
+    }
+
+    function getShareBlinkUrl() {
+      if (!currentPassport) return window.location.origin;
+      return `${window.location.origin}/check/${encodeURIComponent(currentPassport.mint)}`;
+    }
+
+    async function copyBlinkLink() {
+      const url = getShareBlinkUrl();
+      await navigator.clipboard.writeText(url);
+      const box = document.getElementById('txReceiptBox');
+      box.style.display = 'block';
+      box.innerHTML = `✅ Copied shareable Solana Blink URL:<br><strong>${escapeHtml(url)}</strong>`;
+    }
+
+    function shareOnTwitter() {
+      if (!currentPassport) return;
+      const url = getShareBlinkUrl();
+      const emoji = currentPassport.traffic_light === 'GREEN' ? '🟢' : (currentPassport.traffic_light === 'AMBER' ? '🟡' : '🔴');
+      const txt = `${emoji} Checked $${currentPassport.symbol} on Aegis Blink: ${currentPassport.safety_score}/100 (${currentPassport.badge_label}) — DEX Liquidity ${currentPassport.market_snapshot.liquidity_usd} (Powered by @coingecko_api on @solana):`;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(url)}`, '_blank');
+    }
+
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    async function stampProofOnSolana() {
+      if (!currentPassport) return;
+      let pubkey = connectedPubkey;
+      if (!pubkey) {
+        pubkey = await connectSolanaWallet();
+        if (!pubkey) return;
+      }
+      const box = document.getElementById('txReceiptBox');
+      box.style.display = 'block';
+      box.textContent = 'Building unsigned SPL Memo v2 Blink transaction...';
+
+      try {
+        const res = await fetch(`/api/actions/check?token=${encodeURIComponent(currentPassport.mint)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account: pubkey })
+        });
+        const actionResp = await res.json();
+        if (!res.ok) throw new Error(actionResp.message || 'Action POST failed.');
+
+        const txBytes = base64ToUint8Array(actionResp.transaction);
+        box.innerHTML = (
+          `✅ <strong>Solana Actions Payload Built &amp; Ready!</strong><br>` +
+          `${escapeHtml(actionResp.message)}<br>` +
+          `<span style="color:#94a3b8;">Serialized SPL Memo v2 TX (${txBytes.length} bytes) — paste the Blink URL into Dialect / Phantom Blinks to sign &amp; broadcast in 1 click!</span>`
+        );
+      } catch (err) {
+        box.textContent = `⚠️ ${err.message}`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPresets();
+      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      const initialToken = (pathParts[0] === 'check' && pathParts[1]) ? decodeURIComponent(pathParts[1]) : 'JUP';
+      document.getElementById('tokenInput').value = initialToken;
+      checkToken(initialToken);
+    });
+  </script>
+</body>
+</html>
